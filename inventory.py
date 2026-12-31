@@ -201,16 +201,37 @@ def observe(path, app):
         return {"status": "unknown", "reason": "unverified"}
 
 
+def read_app_list(path):
+    """Read an explicit list of expected games. Never silently fall back to scanning all."""
+    ids = {}
+    for line, raw in enumerate(bounded_read(path).decode("utf-8-sig").splitlines(), 1):
+        token = raw.split("#", 1)[0].strip()
+        if not token:
+            continue
+        if not APP.fullmatch(token):
+            raise ValueError(f"invalid app ID on line {line}")
+        ids[token] = None
+    if not ids:
+        raise ValueError("the app list has no IDs")
+    return list(ids)
+
+
 def scan(libraries, station, apps=()):
     if not STATION.fullmatch(station) or not libraries or any(not APP.fullmatch(a) for a in apps):
         raise ValueError("supply a station alias, steamapps folders and valid positive app IDs")
     found = {}
     unavailable = 0
+    visited = set()
     for root in dict.fromkeys(map(Path, libraries)):
         try:
             if not stat.S_ISDIR(regular_kind(root)):
                 raise ValueError("expected folder")
+            info = root.stat()
+            identity = (info.st_dev, info.st_ino) if info.st_ino else root.resolve()
+            if identity in visited:
+                continue
             paths = list(root.iterdir())
+            visited.add(identity)
         except (ValueError, OSError):
             unavailable += 1
             continue
@@ -252,6 +273,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("libraries", type=Path, nargs="*", help="explicit steamapps folders")
     cli.add_argument("--library-file", type=Path, help="trusted local libraryfolders.vdf")
+    cli.add_argument("--app-list", type=Path, help="UTF-8 file of expected IDs, one per line")
     cli.add_argument("--demo", action="store_true", help="use only the bundled example")
     cli.add_argument("--station", help="a non-personal station alias")
     cli.add_argument("--app", action="append", default=[], help="Steam app ID, repeatable")
@@ -259,12 +281,14 @@ def main():
     args = cli.parse_args()
     try:
         if args.demo:
-            if args.libraries or args.library_file or args.station or args.app:
+            if args.libraries or args.library_file or args.station or args.app or args.app_list:
                 cli.error("demo cannot be combined with scan settings")
             result = demo()
         else:
             if not args.station:
                 cli.error("--station is required for a real scan")
+            if args.app_list:
+                args.app.extend(read_app_list(args.app_list))
             if args.library_file:
                 args.libraries.extend(indexed_libraries(args.library_file))
             result = scan(args.libraries, args.station, args.app)

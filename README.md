@@ -6,6 +6,14 @@
 
 Check which Steam games have local installation evidence on a shared computer. This standalone Python port of VegaClient's inventory logic reads explicitly chosen libraries and produces a single JSON snapshot. It never launches a game or contacts Steam.
 
+## Scan a shared list of expected games
+
+Use `--app-list` with a UTF-8 text file containing one Steam AppID per line. Blank lines and `#` comments are allowed. IDs combine with repeated `--app` values. Identical library folders referenced by different local paths now count once. Distinct libraries containing the same game still produce `unknown`.
+
+```sh
+python3 inventory.py ./steamapps --station desk-a --app-list examples/apps.txt
+```
+
 ## Find Steam libraries from a library index
 
 Pass an explicit `--library-file` to include library folders listed in Steam’s quoted KeyValues index. Both nested `path` entries and older flat entries are supported. Paths refer to local drives or local absolute paths on the current system. Missing libraries make absence inconclusive. Use a trusted local file.
@@ -61,3 +69,7 @@ For a bug report, include the runtime version, the expected result and a small s
 ## Related open-source tools
 
 [VegaServer Inventory](https://github.com/vegacom98/vega-server-inventory) · [AutoPilotVPN Selector](https://github.com/vegacom98/autopilotvpn-selector) · [Vega Network Monitor](https://github.com/vegacom98/vega-network-monitor) · [VQS Release Check](https://github.com/vegacom98/vqs-release-check)
+
+## Replaying CI checks
+
+GitHub Actions runs the regression suite and generated scenarios on Linux and Windows on pull requests, pushes to main and daily at 00:17 UTC. Set `VEGA_SEED` to the run ID in the job summary to reproduce a generated case with the same runtime. Failed test logs are retained for 14 days. The scheduled job has read-only access and never publishes a release.
