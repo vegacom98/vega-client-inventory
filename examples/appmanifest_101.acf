@@ -1,0 +1,8 @@
+"AppState"
+{
+    "appid" "101"
+    "installdir" "Example Game"
+    "buildid" "402"
+    "StateFlags" "4"
+    "UserConfig" { "BetaKey" "public" }
+}
