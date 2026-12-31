@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/vegacom98/vega-client-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/vegacom98/vega-client-inventory/actions/workflows/ci.yml) · [Windows x64](https://github.com/vegacom98/vega-client-inventory/releases/latest) · [Report a bug](https://github.com/vegacom98/vega-client-inventory/issues/new?template=bug.md)
 
-[По-русски](README.ru.md) · [Sample input](examples/appmanifest_101.acf) · [MIT](LICENSE)
+[По-русски](README.ru.md) · [Interactive demo](https://vega-open-tools.hazyfirefly16384.chatgpt.site/?lang=en#client) · [Sample input](examples/appmanifest_101.acf) · [MIT](LICENSE)
 
 Check which Steam games have local installation evidence on a shared computer. This standalone Python port of VegaClient's inventory logic reads explicitly chosen libraries and produces a single JSON snapshot. It never launches a game or contacts Steam.
 

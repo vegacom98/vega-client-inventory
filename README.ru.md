@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/vegacom98/vega-client-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/vegacom98/vega-client-inventory/actions/workflows/ci.yml) · [Windows x64](https://github.com/vegacom98/vega-client-inventory/releases/latest) · [Сообщить об ошибке](https://github.com/vegacom98/vega-client-inventory/issues/new?template=bug.md)
 
-[English](README.md) · [Пример](examples/appmanifest_101.acf) · [MIT](LICENSE)
+[English](README.md) · [Демо в браузере](https://vega-open-tools.hazyfirefly16384.chatgpt.site/?lang=ru#client) · [Пример](examples/appmanifest_101.acf) · [MIT](LICENSE)
 
 Модуль проверяет признаки установки игр Steam на общем ПК и сохраняет результат в JSON. Это самостоятельная версия логики VegaClient на Python. Она читает только указанные библиотеки, не запускает игры и не обращается к Steam.
 
