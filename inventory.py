@@ -7,6 +7,8 @@ import json
 import os
 import re
 import stat
+import sys
+from tempfile import TemporaryDirectory
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,8 +20,8 @@ MAX_BYTES = 2 * 1024 * 1024
 MAX_FILES = 12_000
 
 
-def app_state(text):
-    """Parse the quoted KeyValues subset used by appmanifest files."""
+def keyvalues(text, section):
+    """Parse one quoted KeyValues block with a known top-level key."""
     root = {}
     blocks = [root]
     key = None
@@ -52,12 +54,36 @@ def app_state(text):
             else:
                 blocks[-1][key] = value
                 key = None
-    if key is not None or len(blocks) != 1 or list(root) != ["appstate"]:
-        raise ValueError("incomplete AppState")
-    state = root["appstate"]
+    if key is not None or len(blocks) != 1 or list(root) != [section]:
+        raise ValueError("incomplete " + section)
+    state = root[section]
     if not isinstance(state, dict):
-        raise ValueError("missing AppState")
+        raise ValueError("missing " + section)
     return state
+
+
+def app_state(text):
+    return keyvalues(text, "appstate")
+
+
+def indexed_libraries(index):
+    """Read libraryfolders.vdf without any registry lookup or drive enumeration."""
+    data = keyvalues(bounded_read(index).decode("utf-8-sig"), "libraryfolders")
+    roots = []
+    for key, entry in data.items():
+        if not re.fullmatch(r"[0-9]+", key):
+            continue
+        location = scalar(entry, "path") if isinstance(entry, dict) else entry
+        if (not location or location.startswith(("//", "\\\\")) or
+                any(ord(c) < 32 for c in location)):
+            raise ValueError("expected a local library path")
+        folder = Path(location)
+        if not folder.is_absolute() or ".." in folder.parts or len(roots) >= 128:
+            raise ValueError("invalid library location or too many indexed paths")
+        roots.append(folder / "steamapps")
+    if not roots:
+        raise ValueError("no libraries found in index")
+    return list(dict.fromkeys(roots))
 
 
 def scalar(state, key):
@@ -209,15 +235,39 @@ def scan(libraries, station, apps=()):
             "unavailableLibraries": unavailable, "games": games}
 
 
+def demo():
+    base = Path(sys.executable if getattr(sys, "frozen", False) else __file__).parent
+    with TemporaryDirectory() as tmp:
+        library = Path(tmp) / "steamapps"
+        game = library / "common" / "Example Game"
+        game.mkdir(parents=True)
+        # A text marker for the filename check, never executed.
+        (game / "sample.exe").write_text("test fixture", encoding="ascii")
+        manifest = "appmanifest_101.acf"
+        (library / manifest).write_bytes((base / "examples" / manifest).read_bytes())
+        return scan([library], "desk-a", ["101", "202"])
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("libraries", type=Path, nargs="+", help="explicit steamapps folders")
-    cli.add_argument("--station", required=True, help="a non-personal station alias")
+    cli.add_argument("libraries", type=Path, nargs="*", help="explicit steamapps folders")
+    cli.add_argument("--library-file", type=Path, help="trusted local libraryfolders.vdf")
+    cli.add_argument("--demo", action="store_true", help="use only the bundled example")
+    cli.add_argument("--station", help="a non-personal station alias")
     cli.add_argument("--app", action="append", default=[], help="Steam app ID, repeatable")
     cli.add_argument("-o", "--output", type=Path, help="write a new UTF-8 JSON file")
     args = cli.parse_args()
     try:
-        result = scan(args.libraries, args.station, args.app)
+        if args.demo:
+            if args.libraries or args.library_file or args.station or args.app:
+                cli.error("demo cannot be combined with scan settings")
+            result = demo()
+        else:
+            if not args.station:
+                cli.error("--station is required for a real scan")
+            if args.library_file:
+                args.libraries.extend(indexed_libraries(args.library_file))
+            result = scan(args.libraries, args.station, args.app)
         text = json.dumps(result, indent=2)
         if args.output:
             with args.output.open("x", encoding="utf-8") as file:

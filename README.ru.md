@@ -1,8 +1,23 @@
 # VegaClient Inventory
 
+[![CI](https://github.com/vegacom98/vega-client-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/vegacom98/vega-client-inventory/actions/workflows/ci.yml) · [Windows x64](https://github.com/vegacom98/vega-client-inventory/releases/latest) · [Сообщить об ошибке](https://github.com/vegacom98/vega-client-inventory/issues/new?template=bug.md)
+
 [English](README.md) · [Пример](examples/appmanifest_101.acf) · [MIT](LICENSE)
 
 Модуль проверяет признаки установки игр Steam на общем ПК и сохраняет результат в JSON. Это самостоятельная версия логики VegaClient на Python. Она читает только указанные библиотеки, не запускает игры и не обращается к Steam.
+
+## Поиск библиотек по списку Steam
+
+Передайте путь к `libraryfolders.vdf` через `--library-file`. Поддерживаются записи с полем `path` и старые записи со строковым путём. Используйте доверенный локальный файл с абсолютными путями. При недоступной библиотеке нельзя подтвердить отсутствие игры.
+
+```sh
+python3 inventory.py --demo
+python3 inventory.py --station desk-a --library-file "D:\Steam\steamapps\libraryfolders.vdf" --output desk-a.json
+```
+
+### Windows x64
+
+В разделе [Releases](https://github.com/vegacom98/vega-client-inventory/releases/latest) скачайте архив с окончанием `-windows-x64.zip`. Распакуйте и дважды нажмите `Run demo.cmd`. Перетащите папку `steamapps` на `Scan Steam.cmd`. Снимок получит случайное имя. Для повторных сравнений указывайте постоянное имя ПК через `--station`. В архиве есть `vega-inventory.exe`. Установка интерпретатора и права администратора не нужны. Сборка без цифровой подписи.
 
 ## Быстрый старт
 

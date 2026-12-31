@@ -1,8 +1,23 @@
 # VegaClient Inventory
 
+[![CI](https://github.com/vegacom98/vega-client-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/vegacom98/vega-client-inventory/actions/workflows/ci.yml) · [Windows x64](https://github.com/vegacom98/vega-client-inventory/releases/latest) · [Report a bug](https://github.com/vegacom98/vega-client-inventory/issues/new?template=bug.md)
+
 [По-русски](README.ru.md) · [Sample input](examples/appmanifest_101.acf) · [MIT](LICENSE)
 
 Check which Steam games have local installation evidence on a shared computer. This standalone Python port of VegaClient's inventory logic reads explicitly chosen libraries and produces a single JSON snapshot. It never launches a game or contacts Steam.
+
+## Find Steam libraries from a library index
+
+Pass an explicit `--library-file` to include library folders listed in Steam’s quoted KeyValues index. Both nested `path` entries and older flat entries are supported. Paths refer to local drives or local absolute paths on the current system. Missing libraries make absence inconclusive. Use a trusted local file.
+
+```sh
+python3 inventory.py --demo
+python3 inventory.py --station desk-a --library-file "D:\Steam\steamapps\libraryfolders.vdf" --output desk-a.json
+```
+
+### Windows x64
+
+Extract the `-windows-x64.zip` package from [Releases](https://github.com/vegacom98/vega-client-inventory/releases/latest) and double-click `Run demo.cmd`. Drop a `steamapps` folder onto `Scan Steam.cmd` to write a snapshot under a random alias. Use a stable `--station` on the command line for repeat scans. Use `vega-inventory.exe --help` for all options. The unsigned portable build needs neither admin rights nor an installed runtime.
 
 ## Try the example
 
